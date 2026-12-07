@@ -93,6 +93,10 @@ void louis_translator_free(struct LouisTranslator *translator);
 // in the input, and `louis_result_cursor` gives its position in the output. A cursor
 // past the end of the input is taken as the end.
 //
+// Character positions, here and in the result, count Unicode scalar values (code
+// points), not bytes and not UTF-16 code units: a character outside the Basic
+// Multilingual Plane counts as one, where UTF-16 needs two code units for it.
+//
 // Fails only on invalid arguments (NULL pointers, input that is not UTF-8, unknown
 // modes); translation itself always succeeds. On failure, `*out` is NULL.
 //
@@ -118,8 +122,9 @@ enum LouisStatus louis_translate(const struct LouisTranslator *translator,
 const char *louis_result_output(const struct LouisResult *result, size_t *len);
 
 // For each output character, the position of the input character it was translated
-// from; their number in `*len` unless `len` is NULL. Positions count characters, not
-// bytes. Valid until the result is freed. If `result` is NULL, there are none.
+// from; their number in `*len` unless `len` is NULL. Positions count Unicode scalar
+// values, not bytes or UTF-16 code units. Valid until the result is freed. If `result`
+// is NULL, there are none.
 //
 // # Safety
 //
@@ -127,16 +132,17 @@ const char *louis_result_output(const struct LouisResult *result, size_t *len);
 const size_t *louis_result_input_positions(const struct LouisResult *result, size_t *len);
 
 // For each input character, the position of its translation in the output; their
-// number in `*len` unless `len` is NULL. Positions count characters, not bytes. Valid
-// until the result is freed. If `result` is NULL, there are none.
+// number in `*len` unless `len` is NULL. Positions count Unicode scalar values, not
+// bytes or UTF-16 code units. Valid until the result is freed. If `result` is NULL,
+// there are none.
 //
 // # Safety
 //
 // `result` is NULL or comes from `louis_translate`, and `len` is NULL or valid.
 const size_t *louis_result_output_positions(const struct LouisResult *result, size_t *len);
 
-// Whether a cursor was given; if so, its position in the output in `*cursor` unless
-// `cursor` is NULL. False if `result` is NULL.
+// Whether a cursor was given; if so, its position in the output, in Unicode scalar
+// values, in `*cursor` unless `cursor` is NULL. False if `result` is NULL.
 //
 // # Safety
 //

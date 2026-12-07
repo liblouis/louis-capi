@@ -37,6 +37,8 @@ int main(void) {
 Build it with `cc hello.c $(pkg-config --cflags --libs louis-rs)`.
 
 - Text is UTF-8, braille is Unicode braille: a cell's dots are `c - 0x2800`.
+- Positions (the position maps, the cursor) count Unicode scalar values, not bytes and
+  not UTF-16 code units: callers in .NET, Java or JavaScript must convert outside the BMP.
 - A translator is immutable and can be shared between threads.
 - Every result owns its output; free it with `louis_result_free`.
 
