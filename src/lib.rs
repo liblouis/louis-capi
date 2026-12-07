@@ -525,12 +525,18 @@ mod tests {
         unsafe {
             let status = louis_translate(t, ptr::null(), 0, 0, ptr::null(), &mut result);
             assert_eq!(status, LOUIS_OK);
-            assert_eq!(CStr::from_ptr(louis_result_output(result, ptr::null_mut())), c"");
+            assert_eq!(
+                CStr::from_ptr(louis_result_output(result, ptr::null_mut())),
+                c""
+            );
             louis_result_free(result);
             louis_translator_free(t);
 
             let mut len = 1;
-            assert_eq!(CStr::from_ptr(louis_result_output(ptr::null(), &mut len)), c"");
+            assert_eq!(
+                CStr::from_ptr(louis_result_output(ptr::null(), &mut len)),
+                c""
+            );
             assert_eq!(len, 0);
             len = 1;
             louis_result_input_positions(ptr::null(), &mut len);
