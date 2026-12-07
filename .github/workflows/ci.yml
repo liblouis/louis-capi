@@ -47,12 +47,14 @@ jobs:
       run: cargo test --verbose
     - name: Build
       run: cargo build
-    - uses: ilammy/msvc-dev-cmd@v1
-    # louis_capi.dll.lib is the DLL's import library; louis_capi.lib is the static library
-    - name: Compile the C smoke test with MSVC
-      run: cl /nologo /W4 /WX /utf-8 /std:c11 /I include tests\smoke.c target\debug\louis_capi.dll.lib /Fe:target\debug\smoke.exe /Fo:target\debug\
-    - name: C smoke test
-      run: target\debug\smoke.exe
+    # vcvars64.bat sets up MSVC; louis_capi.dll.lib is the DLL's import library
+    # (louis_capi.lib is the static library)
+    - name: C smoke test with MSVC
+      shell: cmd
+      run: |
+        for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+        cl /nologo /W4 /WX /utf-8 /std:c11 /I include tests\smoke.c target\debug\louis_capi.dll.lib /Fe:target\debug\smoke.exe /Fo:target\debug\ || exit /b 1
+        target\debug\smoke.exe
 
   miri:
     runs-on: ubuntu-latest
