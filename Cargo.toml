@@ -1,6 +1,6 @@
 [package]
 name = "louis-capi"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "C API for louis-rs, a pure Rust re-implementation of the liblouis braille translator"
 repository = "https://github.com/liblouis/louis-capi"
