@@ -6,7 +6,7 @@ re-implementation of the liblouis braille translator. It is a C API of its own
 [ADR-0023](https://github.com/liblouis/louis-rs/blob/main/doc/adr/0023-c-api.org)
 for why, and for how to move from liblouis.
 
-It covers what BRLTTY and TalkBack need; see below.
+It covers what its C consumers have needed so far; see [What is missing](#what-is-missing).
 
 ```c
 #include <stdio.h>
@@ -59,10 +59,9 @@ Build it with `cc hello.c $(pkg-config --cflags --libs louis-rs)`.
 
 ## What is missing
 
-The API covers what the C consumers of liblouis need today, BRLTTY and TalkBack:
-building a translator, translating either way with modes and a cursor, both position
-maps, the last error and the version; and emphasis. The rest comes when a C consumer
-asks for it; please open an issue.
+The API has what its C consumers have needed so far: building a translator, translating
+either way with modes, a cursor and emphasis, both position maps, the last error and the
+version. More comes when a C consumer asks for it; please open an issue.
 
 From the louis-rs API, not yet here:
 
@@ -78,20 +77,22 @@ Not in louis-rs yet either:
 
 ## Building
 
-`cargo build` builds `liblouis_capi.so` and `.a`. With
+`cargo build` builds `liblouis_capi.so` and `.a` (on Windows, `louis_capi.dll` and its
+import library `louis_capi.dll.lib`). With
 [cargo-c](https://github.com/lu-zero/cargo-c),
 
 ```sh
 cargo cinstall --prefix /usr/local
 ```
 
-installs `liblouis-rs.so`, `louis-rs/louis.h` and `louis-rs.pc`. The soname and the pkg-config
-version are those of the C API, which changes only when the API does; `louis_version()`
-gives the version of louis-rs.
+installs `liblouis-rs.so`, `louis-rs/louis.h` and `louis-rs.pc`. The pkg-config version is
+that of the C API, which changes only when the API does; the soname changes only when it
+changes incompatibly. `louis_version()` gives the version of louis-rs.
 
 The header `include/louis.h` is generated: after changing `src/lib.rs`, run
 `cbindgen --config cbindgen.toml --output include/louis.h`. CI checks that it is up to
-date, runs the tests under Miri and compiles `tests/smoke.c` against the library.
+date, runs the tests under Miri and compiles `tests/smoke.c` against the library, on
+Linux and, with MSVC, on Windows.
 
 ## License
 

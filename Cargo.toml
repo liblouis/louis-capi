@@ -20,7 +20,8 @@ louis-rs = "0.4.1"
 capi = []
 
 # cargo-c (`cargo cinstall`) installs liblouis-rs.so, louis-rs/louis.h and louis-rs.pc.
-# The soname follows this crate's version, which changes only when the C API does.
+# The version changes only when the C API does; the soname (major.minor for 0.x) only
+# when it changes incompatibly.
 [package.metadata.capi.library]
 name = "louis-rs"
 
