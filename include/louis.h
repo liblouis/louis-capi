@@ -52,6 +52,15 @@ typedef struct LouisResult LouisResult;
 // number of threads at once.
 typedef struct LouisTranslator LouisTranslator;
 
+// Emphasis of `class_name` over the characters from `start` up to but not including
+// `end`. `class_name` is NUL-terminated UTF-8, an emphasis class of the tables such as
+// "italic" (see `louis_translator_emphasis_classes`).
+typedef struct LouisEmphasisSpan {
+  const char *class_name;
+  size_t start;
+  size_t end;
+} LouisEmphasisSpan;
+
 #ifdef __cplusplus
 extern "C" {
 #endif // __cplusplus
@@ -84,6 +93,18 @@ enum LouisStatus louis_translator_new(const char *const *tables,
 // `translator` comes from `louis_translator_new` and is not used afterwards.
 void louis_translator_free(struct LouisTranslator *translator);
 
+// The emphasis classes the tables declare (with `emphclass`), such as "italic" or
+// "bold", in the order they declare them, as NUL-terminated UTF-8; their number in
+// `*len` unless `len` is NULL. Valid until the translator is freed. If `translator`
+// is NULL, there are none. This takes the place of liblouis's `lou_getEmphClasses`.
+//
+// # Safety
+//
+// `translator` is NULL or comes from `louis_translator_new`, and `len` is NULL or
+// valid.
+const char *const *louis_translator_emphasis_classes(const struct LouisTranslator *translator,
+                                                     size_t *len);
+
 // Translate the `len` bytes of UTF-8 at `input` with the `LOUIS_*` mode bits in `modes`,
 // and store the result in `*out`. `input` may be NULL if `len` is 0. Modes for the
 // other direction are ignored.
@@ -111,6 +132,26 @@ enum LouisStatus louis_translate(const struct LouisTranslator *translator,
                                  uint32_t modes,
                                  const size_t *cursor,
                                  struct LouisResult **out);
+
+// `louis_translate`, with the input emphasized by the `n_emphasis` spans at
+// `emphasis` (which may be NULL if `n_emphasis` is 0); this takes the place of
+// liblouis's typeform. Spans count characters like the position maps; they may
+// overlap, and spans of a class the tables don't declare are ignored. Emphasis only
+// matters forward. Fails also if a span's class is NULL or not UTF-8, or its `end` is
+// before its `start`.
+//
+// # Safety
+//
+// As for `louis_translate`, and `emphasis` points to `n_emphasis` spans whose
+// classes are NULL or valid C strings.
+enum LouisStatus louis_translate_with_emphasis(const struct LouisTranslator *translator,
+                                               const char *input,
+                                               size_t len,
+                                               uint32_t modes,
+                                               const size_t *cursor,
+                                               const struct LouisEmphasisSpan *emphasis,
+                                               size_t n_emphasis,
+                                               struct LouisResult **out);
 
 // The output as NUL-terminated UTF-8, its length in bytes without the NUL in `*len`
 // unless `len` is NULL. Valid until the result is freed. If `result` is NULL, the
@@ -148,6 +189,17 @@ const size_t *louis_result_output_positions(const struct LouisResult *result, si
 //
 // `result` is NULL or comes from `louis_translate`, and `cursor` is NULL or valid.
 bool louis_result_cursor(const struct LouisResult *result, size_t *cursor);
+
+// Backward, the emphasis the braille's indicators give the output, as spans that
+// count characters like the position maps, by class and then by start; their number
+// in `*len` unless `len` is NULL. Forward there are none, and none if `result` is
+// NULL. Valid, with their classes, until the result is freed.
+//
+// # Safety
+//
+// `result` is NULL or comes from `louis_translate`, and `len` is NULL or valid.
+const struct LouisEmphasisSpan *louis_result_emphasis(const struct LouisResult *result,
+                                                      size_t *len);
 
 // Free a result. NULL is ignored.
 //

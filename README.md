@@ -54,21 +54,19 @@ Build it with `cc hello.c $(pkg-config --cflags --libs louis-rs)`.
 | `lou_version`                                      | `louis_version`                                                                                                            |
 | `lou_free`                                         | `louis_translator_free`; there is no global cache                                                                          |
 | `lou_charSize`, `dotsIO`, `ucBrl`, sizing `outlen` | gone: text is UTF-8, braille is always Unicode braille, and the result owns its output                                     |
-| `typeform`                                         | not yet, see below                                                                                                         |
+| `typeform`                                         | `LouisEmphasisSpan`s to `louis_translate_with_emphasis`; backward, `louis_result_emphasis`                                 |
+| `lou_getEmphClasses`                               | `louis_translator_emphasis_classes`                                                                                        |
 
 ## What is missing
 
 The API covers what the C consumers of liblouis need today, BRLTTY and TalkBack:
 building a translator, translating either way with modes and a cursor, both position
-maps, the last error and the version. The rest comes when a C consumer asks for it;
-please open an issue.
+maps, the last error and the version; and emphasis. The rest comes when a C consumer
+asks for it; please open an issue.
 
 From the louis-rs API, not yet here:
 
 - Braille encodings (display tables), e.g. for BRF output instead of Unicode braille
-- Emphasis: as spans of an emphasis class (`{class, start, end}`, not a typeform array)
-  for the input, and in the result of back-translation
-- The emphasis classes of a translator (`lou_getEmphClasses`)
 - Finding tables by their metadata (`lou_findTable`, `lou_findTables`)
 - A translator from a table held in memory
 

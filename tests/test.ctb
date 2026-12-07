@@ -2,3 +2,7 @@ space \s 0
 lowercase a 1
 lowercase b 12
 word ab 1456
+emphclass italic
+emphletter italic 46-23
+begemphword italic 46-2
+endemphword italic 46-3
