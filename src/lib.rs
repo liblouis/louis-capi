@@ -236,7 +236,8 @@ pub unsafe extern "C" fn louis_translator_free(translator: *mut LouisTranslator)
 }
 
 /// The emphasis classes the tables declare (with `emphclass`), such as "italic" or
-/// "bold", in the order they declare them, as NUL-terminated UTF-8; their number in
+/// "bold", in the order they declare them, then "computer_braille", which needs no
+/// declaration, as NUL-terminated UTF-8; their number in
 /// `*len` unless `len` is NULL. Valid until the translator is freed. If `translator`
 /// is NULL, there are none. This takes the place of liblouis's `lou_getEmphClasses`.
 ///
@@ -689,8 +690,8 @@ mod tests {
             let mut len = 0;
             let classes = louis_translator_emphasis_classes(forward, &mut len);
             let classes = std::slice::from_raw_parts(classes, len);
-            assert_eq!(classes.len(), 1);
-            assert_eq!(CStr::from_ptr(classes[0]), c"italic");
+            let classes: Vec<_> = classes.iter().map(|&c| CStr::from_ptr(c)).collect();
+            assert_eq!(classes, [c"italic", c"computer_braille"]);
         }
         assert_eq!(
             translate_italic(forward, "a b", &[(0, 1)]),

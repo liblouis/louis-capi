@@ -94,7 +94,8 @@ enum LouisStatus louis_translator_new(const char *const *tables,
 void louis_translator_free(struct LouisTranslator *translator);
 
 // The emphasis classes the tables declare (with `emphclass`), such as "italic" or
-// "bold", in the order they declare them, as NUL-terminated UTF-8; their number in
+// "bold", in the order they declare them, then "computer_braille", which needs no
+// declaration, as NUL-terminated UTF-8; their number in
 // `*len` unless `len` is NULL. Valid until the translator is freed. If `translator`
 // is NULL, there are none. This takes the place of liblouis's `lou_getEmphClasses`.
 //

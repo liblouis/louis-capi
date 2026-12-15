@@ -29,7 +29,7 @@ int main(void) {
   louis_result_free(result);
 
   const char *const *classes = louis_translator_emphasis_classes(translator, &len);
-  assert(len == 1 && strcmp(classes[0], "italic") == 0);
+  assert(len == 2 && strcmp(classes[0], "italic") == 0 && strcmp(classes[1], "computer_braille") == 0);
   LouisEmphasisSpan italic = {"italic", 0, 1};
   status = louis_translate_with_emphasis(translator, "a b", 3, 0, NULL, &italic, 1, &result);
   assert(status == LOUIS_OK && strcmp(louis_result_output(result, NULL), "⠨⠆⠁⠀⠃") == 0);
