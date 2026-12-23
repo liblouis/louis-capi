@@ -66,14 +66,16 @@ version. More comes when a C consumer asks for it; please open an issue.
 From the louis-rs API, not yet here:
 
 - Braille encodings (display tables), e.g. for BRF output instead of Unicode braille
-- Finding tables by their metadata (`lou_findTable`, `lou_findTables`)
-- A translator from a table held in memory
+- Finding tables by their metadata (`lou_findTable`, `lou_findTables`), listing them
+  (`lou_listTables`) and reading their metadata (`lou_getTableInfo`)
+- A translator from tables held in memory or supplied by a callback, for an application
+  that carries its tables with it
+- The liblouis tables built into the library (louis-rs's feature `tables`)
 
 Not in louis-rs yet either:
 
 - `lou_charToDots`, `lou_dotsToChar` and `lou_hyphenate`
 - A log callback (`lou_registerLogCallback`)
-- `lou_getTableInfo` and `lou_listTables`
 
 ## Building
 

@@ -10,7 +10,7 @@ API (see louis-rs ADR-0023). Scope is what its C consumers need (BRLTTY and Talk
 first, then emphasis on request); features are added only when a C consumer asks (the
 README's "What is missing" lists the gaps — keep it in sync when adding functions).
 
-louis-rs is a crates.io dependency (`0.4.1`). CI runs `cargo update -p louis-rs` first, so a
+louis-rs is a crates.io dependency (`0.4.4`). CI runs `cargo update -p louis-rs` first, so a
 new compatible louis-rs release can break the build here.
 
 ## Commands
